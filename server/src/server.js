@@ -6,6 +6,16 @@ const path = require('path');
 
 dotenv.config();
 
+const REQUIRED_ENV = ['JWT_SECRET', 'APP_URL'];
+if (process.env.NODE_ENV === 'production') {
+  const missing = REQUIRED_ENV.filter((key) => !process.env[key]);
+  if (missing.length > 0) {
+    throw new Error(
+      `Missing required environment variable(s) in production: ${missing.join(', ')}`
+    );
+  }
+}
+
 const app = express();
 
 // Middleware
