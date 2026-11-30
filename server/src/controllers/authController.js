@@ -68,6 +68,15 @@ exports.register = async (req, res) => {
     const verificationLink = `${process.env.APP_URL}/verify-email?token=${verificationToken}`;
     const emailSent = await EmailService.sendVerificationEmail(user, verificationLink);
 
+    if (!emailSent) {
+      console.error('Verification email failed to send on register:', user.email);
+      return res.status(503).json({
+        success: false,
+        message: 'Account created, but the verification email could not be sent. Please try resending it later.',
+        requiresVerification: true,
+      });
+    }
+
     return res.status(201).json({
       success: true,
       message: 'Registration successful. Please verify your email to activate your account.',
@@ -117,6 +126,10 @@ exports.resendVerification = async (req, res) => {
 
     const verificationLink = `${process.env.APP_URL}/verify-email?token=${verificationToken}`;
     const emailSent = await EmailService.sendVerificationEmail(user, verificationLink);
+
+    if (!emailSent) {
+      console.error('Verification email failed to send on resend:', user.email);
+    }
 
     return res.status(200).json({
       success: true,
@@ -230,6 +243,10 @@ exports.forgotPassword = async (req, res) => {
 
     const resetLink = `${process.env.APP_URL}/reset-password?token=${resetToken}`;
     const emailSent = await EmailService.sendPasswordResetEmail(user, resetLink);
+
+    if (!emailSent) {
+      console.error('Password reset email failed to send:', user.email);
+    }
 
     res.status(200).json({
       success: true,
