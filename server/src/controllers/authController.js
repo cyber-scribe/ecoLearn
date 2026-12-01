@@ -2,6 +2,7 @@ const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const EmailService = require('../utils/emailService');
+const { computeCurrentStreak, getActivityDates } = require('../utils/streak');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
@@ -166,9 +167,6 @@ exports.login = async (req, res) => {
       });
     }
 
-    user.lastActive = Date.now();
-    await user.save();
-
     res.json({
       success: true,
       user: {
@@ -177,6 +175,7 @@ exports.login = async (req, res) => {
         email: user.email,
         ecoPoints: user.ecoPoints,
         level: user.level,
+        streak: user.streak,
         emailVerified: user.emailVerified,
       },
       token: generateToken(user._id)
@@ -298,6 +297,8 @@ exports.getProfile = async (req, res) => {
       return res.status(404).json({ message: 'User not found' });
     }
 
+    const activityDates = await getActivityDates(user._id);
+
     res.json({
       success: true,
       user: {
@@ -308,7 +309,8 @@ exports.getProfile = async (req, res) => {
         ecoPoints: user.ecoPoints,
         level: user.level,
         badges: user.badges,
-        streak: user.streak,
+        streak: computeCurrentStreak(activityDates),
+        longestStreak: user.longestStreak || 0,
         lastActive: user.lastActive,
         school: user.school,
         grade: user.grade,

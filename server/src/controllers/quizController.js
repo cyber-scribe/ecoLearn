@@ -4,6 +4,7 @@ const User = require('../models/User');
 const QuizResult = require('../models/QuizResult');
 const Badge = require('../models/Badge');
 const BadgeAward = require('../utils/badgeAward');
+const { updateStreak } = require('../utils/streak');
 
 // @desc    Get all quizzes
 // @route   GET /api/quizzes
@@ -116,14 +117,17 @@ exports.submitQuiz = async (req, res) => {
     });
     await quizResult.save();
 
+    // Update daily streak based on activity
+    const { streak, bonusAwarded } = await updateStreak(user);
+
     // Check and award badges based on updated activity
-    const newBadgeIds = await BadgeAward.checkAndAwardBadges(userId);
-    if (newBadgeIds.length > 0) {
-      newBadgeIds.forEach((badgeId) => user.badges.push({ badgeId }));
+    const awarded = await BadgeAward.checkAndAwardBadges(userId);
+    if (awarded.length > 0) {
+      awarded.forEach(({ badgeId, earnedAt }) => user.badges.push({ badgeId, earnedAt }));
       await user.save();
     }
-    const earnedBadges = newBadgeIds.length
-      ? await Badge.find({ _id: { $in: newBadgeIds } })
+    const earnedBadges = awarded.length
+      ? await Badge.find({ _id: { $in: awarded.map((a) => a.badgeId) } })
       : [];
 
     res.json({
@@ -135,6 +139,8 @@ exports.submitQuiz = async (req, res) => {
       results,
       ecoPointsEarned: score,
       newLevel: user.level,
+      currentStreak: streak,
+      streakBonus: bonusAwarded,
       earnedBadges
     });
   } catch (error) {

@@ -163,6 +163,23 @@ const QuizPlay = () => {
               </div>
             </div>
 
+            {/* Streak Milestone Feedback */}
+            {results.streakBonus > 0 && (
+              <div className="bg-orange-50 border-2 border-orange-300 rounded-lg p-6 mb-8 animate-bounce">
+                <div className="text-center">
+                  <h3 className="text-lg font-bold text-orange-700 mb-1">
+                    �� {results.currentStreak}-Day Streak Milestone!
+                  </h3>
+                  <div className="text-2xl font-bold text-orange-600">+{results.streakBonus} bonus points</div>
+                </div>
+              </div>
+            )}
+            {results.currentStreak > 0 && (
+              <p className="text-center text-sm text-gray-500 mb-8">
+                Current streak: {results.currentStreak} {results.currentStreak === 1 ? 'day' : 'days'}
+              </p>
+            )}
+
 
             <div className="space-y-4 mb-8">
               <h3 className="text-xl font-semibold text-gray-800 mb-4">Review Your Answers</h3>
