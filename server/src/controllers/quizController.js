@@ -4,6 +4,7 @@ const User = require('../models/User');
 const QuizResult = require('../models/QuizResult');
 const Badge = require('../models/Badge');
 const BadgeAward = require('../utils/badgeAward');
+const { updateStreak } = require('../utils/streak');
 
 // @desc    Get all quizzes
 // @route   GET /api/quizzes
@@ -115,6 +116,9 @@ exports.submitQuiz = async (req, res) => {
       timeSpent: quiz.timeLimit * 60 // Will be updated with actual time if provided
     });
     await quizResult.save();
+
+    // Update daily streak based on activity
+    await updateStreak(user);
 
     // Check and award badges based on updated activity
     const newBadgeIds = await BadgeAward.checkAndAwardBadges(userId);

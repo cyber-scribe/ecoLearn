@@ -1,6 +1,8 @@
 const Challenge = require('../models/Challenge');
 const Submission = require('../models/Submission');
 const User = require('../models/User');
+const BadgeAward = require('../utils/badgeAward');
+const { updateStreak } = require('../utils/streak');
 
 // @desc    Get all challenges
 // @route   GET /api/challenges
@@ -58,6 +60,16 @@ exports.submitChallenge = async (req, res) => {
       description,
       status: 'pending'
     });
+
+    const user = await User.findById(userId);
+    if (user) {
+      await updateStreak(user);
+      const newBadgeIds = await BadgeAward.checkAndAwardBadges(userId);
+      if (newBadgeIds.length > 0) {
+        newBadgeIds.forEach((badgeId) => user.badges.push({ badgeId }));
+        await user.save();
+      }
+    }
 
     res.status(201).json({
       success: true,

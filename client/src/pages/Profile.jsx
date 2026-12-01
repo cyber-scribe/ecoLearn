@@ -435,6 +435,18 @@ const Profile = () => {
                 </p>
                 <p className="text-gray-600 text-sm mt-1">Last Quiz</p>
               </div>
+              <div className="text-center">
+                <p className="text-3xl font-bold text-orange-500">
+                  {loading ? '...' : (user?.streak || 0)}
+                </p>
+                <p className="text-gray-600 text-sm mt-1">Current Streak</p>
+              </div>
+              <div className="text-center">
+                <p className="text-3xl font-bold text-orange-500">
+                  {loading ? '...' : (user?.longestStreak || 0)}
+                </p>
+                <p className="text-gray-600 text-sm mt-1">Longest Streak</p>
+              </div>
             </div>
           </div>
         </div>

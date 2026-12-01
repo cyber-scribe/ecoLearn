@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const Badge = require('../models/Badge');
 const BadgeAward = require('../utils/badgeAward');
+const { computeCurrentStreak, getActivityDates } = require('../utils/streak');
 const asyncHandler = require('express-async-handler');
 
 // @desc    Get user profile
@@ -105,6 +106,20 @@ const getAllBadges = asyncHandler(async (req, res) => {
   res.json(badges);
 });
 
+// @desc    Get streak summary + activity calendar
+// @route   GET /api/users/streak
+// @access  Private
+const getStreak = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user.id).select('streak longestStreak lastActive');
+  const activityDates = await getActivityDates(req.user.id);
+
+  res.json({
+    streak: computeCurrentStreak(activityDates),
+    longestStreak: user.longestStreak || 0,
+    activityDates,
+  });
+});
+
 // @desc    Get all users for leaderboard
 // @route   GET /api/users/leaderboard
 // @access  Private
@@ -131,6 +146,7 @@ const getLeaderboard = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
+  getStreak,
   getUserProfile,
   updateUserProfile,
   getUserBadges,

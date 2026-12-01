@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Leaf, LogOut } from 'lucide-react';
+import { Leaf, LogOut, Flame } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 import { getProfileImageSrc } from '../../utils/avatar';
+import StreakCalendar from './StreakCalendar';
 
 const Navbar = () => {
   const { user, logout, updateUser } = useAuth();
   const navigate = useNavigate();
   const [currentUser, setCurrentUser] = useState(user);
+  const [showStreak, setShowStreak] = useState(false);
 
   useEffect(() => {
     setCurrentUser(user);
@@ -52,6 +54,14 @@ const Navbar = () => {
               <span className="font-semibold">{currentUser?.ecoPoints || user?.ecoPoints || 0} pts</span>
             </span>
 
+            <button
+              onClick={() => setShowStreak(true)}
+              className="flex items-center gap-1 text-gray-700 hover:text-orange-600 transition-colors"
+            >
+              <Flame className="w-4 h-4 text-orange-500" />
+              <span className="font-semibold">{currentUser?.streak || user?.streak || 0} </span>
+            </button>
+
             <Link to="/profile">
               <img
                 src={getProfileImageSrc(currentUser || user)}
@@ -72,6 +82,7 @@ const Navbar = () => {
           </div>
         </div>
       </div>
+      {showStreak && <StreakCalendar onClose={() => setShowStreak(false)} />}
     </nav>
   );
 };

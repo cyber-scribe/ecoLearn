@@ -24,8 +24,12 @@ const badgeSchema = new mongoose.Schema({
   },
   category: {
     type: String,
-    enum: ['recycling', 'water', 'energy', 'planting', 'general'],
+    enum: ['quiz', 'streak', 'points', 'challenge', 'recycling', 'water', 'energy', 'planting', 'general'],
     default: 'general'
+  },
+  milestone: {
+    type: Number,
+    default: 0
   },
   pointsRequired: {
     type: Number,
