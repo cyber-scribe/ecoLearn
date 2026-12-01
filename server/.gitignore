@@ -62,3 +62,6 @@ coverage
 # dotenv environment variables file
 .env.test
 .env.production
+
+# User-uploaded files (avatars, etc.)
+/uploads

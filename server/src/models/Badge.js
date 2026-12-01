@@ -31,6 +31,11 @@ const badgeSchema = new mongoose.Schema({
     type: Number,
     default: 0
   },
+  metric: {
+    type: String,
+    enum: ['quizzes', 'streakDays', 'ecoPoints', 'challenges'],
+    default: null
+  },
   pointsRequired: {
     type: Number,
     default: 0

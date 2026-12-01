@@ -5,7 +5,13 @@ const MILESTONES = { 3: 20, 7: 50, 30: 200 };
 
 const startOfDay = (date) => {
   const d = new Date(date);
-  d.setHours(0, 0, 0, 0);
+  d.setUTCHours(0, 0, 0, 0);
+  return d;
+};
+
+const addDays = (date, days) => {
+  const d = new Date(date);
+  d.setUTCDate(d.getUTCDate() + days);
   return d;
 };
 
@@ -22,10 +28,9 @@ const computeCurrentStreak = (activityDates) => {
 
   let cursor;
   if (set.has(isoDay(today))) {
-    cursor = new Date(today);
+    cursor = today;
   } else {
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterday = addDays(today, -1);
     if (!set.has(isoDay(yesterday))) return 0;
     cursor = yesterday;
   }
@@ -33,7 +38,7 @@ const computeCurrentStreak = (activityDates) => {
   let count = 0;
   while (set.has(isoDay(cursor))) {
     count += 1;
-    cursor.setDate(cursor.getDate() - 1);
+    cursor = addDays(cursor, -1);
   }
   return count;
 };
@@ -74,4 +79,21 @@ const getActivityDates = async (userId) => {
   return [...set].sort();
 };
 
-module.exports = { updateStreak, computeCurrentStreak, getActivityDates, MILESTONES, daysBetween };
+const getActivityCounts = async (userId) => {
+  const [quizzes, submissions] = await Promise.all([
+    QuizResult.find({ userId }).select('completedAt').lean(),
+    Submission.find({ userId }).select('createdAt').lean()
+  ]);
+
+  const counts = {};
+  [...quizzes.map((q) => q.completedAt), ...submissions.map((s) => s.createdAt)]
+    .filter(Boolean)
+    .forEach((d) => {
+      const key = startOfDay(d).toISOString().slice(0, 10);
+      counts[key] = (counts[key] || 0) + 1;
+    });
+
+  return counts;
+};
+
+module.exports = { updateStreak, computeCurrentStreak, getActivityDates, getActivityCounts, MILESTONES, daysBetween };

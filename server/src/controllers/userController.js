@@ -1,7 +1,7 @@
 const User = require('../models/User');
 const Badge = require('../models/Badge');
 const BadgeAward = require('../utils/badgeAward');
-const { computeCurrentStreak, getActivityDates } = require('../utils/streak');
+const { computeCurrentStreak, getActivityDates, getActivityCounts } = require('../utils/streak');
 const asyncHandler = require('express-async-handler');
 
 // @desc    Get user profile
@@ -64,11 +64,11 @@ const updateUserProfile = asyncHandler(async (req, res) => {
 // @access  Private
 const getUserBadges = asyncHandler(async (req, res) => {
   // Catch-up: award any badges earned from the user's full past progress
-  const newBadgeIds = await BadgeAward.checkAndAwardBadges(req.user.id);
-  for (const badgeId of newBadgeIds) {
+  const awarded = await BadgeAward.checkAndAwardBadges(req.user.id);
+  for (const { badgeId, earnedAt } of awarded) {
     await User.updateOne(
       { _id: req.user.id, 'badges.badgeId': { $ne: badgeId } },
-      { $push: { badges: { badgeId } } }
+      { $push: { badges: { badgeId, earnedAt } } }
     );
   }
 
@@ -90,7 +90,16 @@ const getUserBadges = asyncHandler(async (req, res) => {
     return true;
   });
 
-  if (unique.length !== (user.badges || []).length) {
+  let changed = unique.length !== (user.badges || []).length;
+  for (const entry of unique) {
+    const trueDate = await BadgeAward.getAchievementDate(entry.badgeId, req.user.id);
+    if (trueDate && (!entry.earnedAt || trueDate < entry.earnedAt)) {
+      entry.earnedAt = trueDate;
+      changed = true;
+    }
+  }
+
+  if (changed) {
     user.badges = unique.map((b) => ({ badgeId: b.badgeId._id, earnedAt: b.earnedAt }));
     await user.save();
   }
@@ -102,8 +111,22 @@ const getUserBadges = asyncHandler(async (req, res) => {
 // @route   GET /api/users/badges/all
 // @access  Private
 const getAllBadges = asyncHandler(async (req, res) => {
-  const badges = await Badge.find({});
-  res.json(badges);
+  const [badges, metrics] = await Promise.all([
+    Badge.find({ metric: { $ne: null } }).sort({ milestone: 1 }),
+    BadgeAward.getUserMetrics(req.user.id),
+  ]);
+
+  const safeMetrics = metrics || {};
+  const enriched = badges.map((badge) => {
+    const progress = BadgeAward.getProgress(badge, safeMetrics);
+    return {
+      ...badge.toObject(),
+      progress,
+      unlocked: progress.target > 0 && progress.current >= progress.target,
+    };
+  });
+
+  res.json(enriched);
 });
 
 // @desc    Get streak summary + activity calendar
@@ -112,11 +135,13 @@ const getAllBadges = asyncHandler(async (req, res) => {
 const getStreak = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user.id).select('streak longestStreak lastActive');
   const activityDates = await getActivityDates(req.user.id);
+  const activityCounts = await getActivityCounts(req.user.id);
 
   res.json({
     streak: computeCurrentStreak(activityDates),
     longestStreak: user.longestStreak || 0,
     activityDates,
+    activityCounts,
   });
 });
 

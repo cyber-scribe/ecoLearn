@@ -13,9 +13,20 @@ const StreakCalendar = ({ onClose }) => {
   }, []);
 
   const active = new Set(data.activityDates);
+  const counts = data.activityCounts || {};
 
-  const dayKey = (d) =>
-    `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+  const countFor = (d) => {
+    const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+    return counts[key] || (active.has(key) ? 1 : 0);
+  };
+
+  const shadeClass = (n) => {
+    if (n >= 4) return 'bg-green-700';
+    if (n === 3) return 'bg-green-600';
+    if (n === 2) return 'bg-green-500';
+    if (n === 1) return 'bg-green-300';
+    return 'bg-gray-200';
+  };
 
   const currentYear = new Date().getUTCFullYear();
 
@@ -27,8 +38,6 @@ const StreakCalendar = ({ onClose }) => {
   const monthLabel = (d) => d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
   const fullLabel = (d) =>
     d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-
-  const isActive = (d) => active.has(dayKey(d));
 
   const columns = [];
   for (let m = 0; m < 12; m++) {
@@ -114,12 +123,10 @@ const StreakCalendar = ({ onClose }) => {
                     {d ? (
                       <>
                         <div
-                          className={`w-full h-full rounded-sm ${
-                            isActive(d) ? 'bg-green-500' : 'bg-gray-200'
-                          }`}
+                          className={`w-full h-full rounded-sm ${shadeClass(countFor(d))}`}
                         />
                         <div className="pointer-events-none absolute left-1/2 bottom-full mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-gray-800 px-2 py-1 text-[10px] text-white shadow-lg group-hover:block z-20">
-                          {fullLabel(d)}
+                          {fullLabel(d)} · {countFor(d)} {countFor(d) === 1 ? 'activity' : 'activities'}
                         </div>
                       </>
                     ) : (
@@ -132,9 +139,20 @@ const StreakCalendar = ({ onClose }) => {
           )}
         </div>
 
-        <p className="text-xs text-gray-400 mt-3">
-          Each square is a day. Green = quiz or challenge completed.
-        </p>
+        <div className="flex items-center justify-between mt-3">
+          <p className="text-xs text-gray-400">
+            Each square is a day. Darker green = more activities that day.
+          </p>
+          <div className="flex items-center gap-1">
+            <span className="text-[10px] text-gray-400">Less</span>
+            <span className="w-3 h-3 rounded-sm bg-gray-200" />
+            <span className="w-3 h-3 rounded-sm bg-green-300" />
+            <span className="w-3 h-3 rounded-sm bg-green-500" />
+            <span className="w-3 h-3 rounded-sm bg-green-600" />
+            <span className="w-3 h-3 rounded-sm bg-green-700" />
+            <span className="text-[10px] text-gray-400">More</span>
+          </div>
+        </div>
       </div>
     </div>
   );

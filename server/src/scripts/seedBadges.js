@@ -11,16 +11,7 @@ const badgeData = [
     requirement: 'Complete 1 quiz',
     category: 'quiz',
     milestone: 1,
-    pointsRequired: 0
-  },
-  {
-    name: 'Quiz Explorer',
-    description: 'Completed 5 eco-quizzes',
-    icon: 'award',
-    color: 'blue',
-    requirement: 'Complete 5 quizzes',
-    category: 'quiz',
-    milestone: 5,
+    metric: 'quizzes',
     pointsRequired: 0
   },
   {
@@ -31,97 +22,107 @@ const badgeData = [
     requirement: 'Complete 10 quizzes',
     category: 'quiz',
     milestone: 10,
+    metric: 'quizzes',
     pointsRequired: 0
   },
   {
-    name: 'Quiz Champion',
+    name: 'Quiz Expert',
     description: 'Completed 25 eco-quizzes',
     icon: 'trophy',
     color: 'purple',
     requirement: 'Complete 25 quizzes',
     category: 'quiz',
     milestone: 25,
+    metric: 'quizzes',
     pointsRequired: 0
   },
   {
-    name: 'Sharp Shooter',
-    description: 'Scored 100% on a quiz',
-    icon: 'award',
-    color: 'emerald',
-    requirement: 'Score 100% on 1 quiz',
-    category: 'quiz',
-    milestone: 1,
-    pointsRequired: 0
-  },
-  {
-    name: 'Quiz Perfectionist',
-    description: 'Scored 100% on 3 quizzes',
-    icon: 'shield',
-    color: 'purple',
-    requirement: 'Score 100% on 3 quizzes',
-    category: 'quiz',
-    milestone: 3,
-    pointsRequired: 0
-  },
-  {
-    name: 'Streak Starter',
-    description: 'Kept a 3-day learning streak',
+    name: 'Week Warrior',
+    description: 'Stayed active for 7 consecutive days',
     icon: 'flame',
     color: 'orange',
-    requirement: 'Reach a 3-day streak',
-    category: 'streak',
-    milestone: 3,
-    pointsRequired: 0
-  },
-  {
-    name: 'Streak Master',
-    description: 'Kept a 7-day learning streak',
-    icon: 'flame',
-    color: 'red',
-    requirement: 'Reach a 7-day streak',
+    requirement: 'Stay active for 7 consecutive days',
     category: 'streak',
     milestone: 7,
+    metric: 'streakDays',
     pointsRequired: 0
   },
   {
-    name: 'Streak Legend',
-    description: 'Kept a 30-day learning streak',
+    name: '15-Day Streak',
+    description: 'Stayed active for 15 consecutive days',
     icon: 'flame',
-    color: 'purple',
-    requirement: 'Reach a 30-day streak',
+    color: 'orange',
+    requirement: 'Stay active for 15 consecutive days',
+    category: 'streak',
+    milestone: 15,
+    metric: 'streakDays',
+    pointsRequired: 0
+  },
+  {
+    name: 'Consistency Champion',
+    description: 'Stayed active for 30 consecutive days',
+    icon: 'flame',
+    color: 'red',
+    requirement: 'Stay active for 30 consecutive days',
     category: 'streak',
     milestone: 30,
+    metric: 'streakDays',
     pointsRequired: 0
+  },
+  {
+    name: '90-Day Streak',
+    description: 'Stayed active for 90 consecutive days',
+    icon: 'flame',
+    color: 'purple',
+    requirement: 'Stay active for 90 consecutive days',
+    category: 'streak',
+    milestone: 90,
+    metric: 'streakDays',
+    pointsRequired: 0
+  },
+  {
+    name: 'Year-Round Champion',
+    description: 'Stayed active for 365 consecutive days',
+    icon: 'trophy',
+    color: 'yellow',
+    requirement: 'Stay active for 365 consecutive days',
+    category: 'streak',
+    milestone: 365,
+    metric: 'streakDays',
+    pointsRequired: 0
+  },
+  {
+    name: 'Point Collector',
+    description: 'Earned 100 eco-points',
+    icon: 'award',
+    color: 'green',
+    requirement: 'Earn 100 eco-points',
+    category: 'points',
+    milestone: 100,
+    metric: 'ecoPoints',
+    pointsRequired: 100
+  },
+  {
+    name: 'Green Achiever',
+    description: 'Earned 500 eco-points',
+    icon: 'shield',
+    color: 'emerald',
+    requirement: 'Earn 500 eco-points',
+    category: 'points',
+    milestone: 500,
+    metric: 'ecoPoints',
+    pointsRequired: 500
   },
   {
     name: 'Eco Warrior',
     description: 'Earned 1000 eco-points',
-    icon: 'shield',
-    color: 'emerald',
+    icon: 'trophy',
+    color: 'yellow',
     requirement: 'Earn 1000 eco-points',
     category: 'points',
     milestone: 1000,
+    metric: 'ecoPoints',
     pointsRequired: 1000
-  },
-  {
-    name: 'Green Guardian',
-    description: 'Earned 5000 eco-points',
-    icon: 'shield',
-    color: 'green',
-    requirement: 'Earn 5000 eco-points',
-    category: 'points',
-    milestone: 5000,
-    pointsRequired: 5000
-  },
-  {
-    name: 'Planet Protector',
-    description: 'Earned 10000 eco-points',
-    icon: 'trophy',
-    color: 'yellow',
-    requirement: 'Earn 10000 eco-points',
-    category: 'points',
-    milestone: 10000,
-    pointsRequired: 10000
   },
   {
     name: 'First Step',
@@ -131,6 +132,7 @@ const badgeData = [
     requirement: 'Complete 1 challenge',
     category: 'challenge',
     milestone: 1,
+    metric: 'challenges',
     pointsRequired: 0
   },
   {
@@ -141,6 +143,7 @@ const badgeData = [
     requirement: 'Complete 5 challenges',
     category: 'challenge',
     milestone: 5,
+    metric: 'challenges',
     pointsRequired: 0
   },
   {
@@ -151,6 +154,7 @@ const badgeData = [
     requirement: 'Complete 25 challenges',
     category: 'challenge',
     milestone: 25,
+    metric: 'challenges',
     pointsRequired: 0
   }
 ];

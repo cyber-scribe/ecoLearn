@@ -62,18 +62,24 @@ exports.submitChallenge = async (req, res) => {
     });
 
     const user = await User.findById(userId);
+    let streak = 0;
+    let streakBonus = 0;
     if (user) {
-      await updateStreak(user);
-      const newBadgeIds = await BadgeAward.checkAndAwardBadges(userId);
-      if (newBadgeIds.length > 0) {
-        newBadgeIds.forEach((badgeId) => user.badges.push({ badgeId }));
+      const streakResult = await updateStreak(user);
+      streak = streakResult.streak;
+      streakBonus = streakResult.bonusAwarded;
+      const awarded = await BadgeAward.checkAndAwardBadges(userId);
+      if (awarded.length > 0) {
+        awarded.forEach(({ badgeId, earnedAt }) => user.badges.push({ badgeId, earnedAt }));
         await user.save();
       }
     }
 
     res.status(201).json({
       success: true,
-      submission
+      submission,
+      currentStreak: streak,
+      streakBonus
     });
   } catch (error) {
     res.status(500).json({ message: 'Server error', error: error.message });
