@@ -1,5 +1,4 @@
 const Mailjet = require('node-mailjet');
-const nodemailer = require('nodemailer');
 const ejs = require('ejs');
 const path = require('path');
 require('dotenv').config();
@@ -18,26 +17,11 @@ class EmailService {
       console.log('Mailjet API client initialized');
     }
 
-    this.fromEmail = process.env.MAIL_FROM || process.env.EMAIL_USER || 'no-reply@ecolearn.local';
+    this.fromEmail = process.env.MAIL_FROM || 'no-reply@ecolearn.local';
     this.fromName = process.env.MAIL_FROM_NAME || 'EcoLearn';
 
-    if (!process.env.MAIL_FROM && !process.env.EMAIL_USER) {
+    if (!process.env.MAIL_FROM) {
       console.warn('No FROM email configured. Using fallback no-reply@ecolearn.local.');
-    }
-
-    // Initialize Gmail SMTP as fallback
-    this.transporter = null;
-    if (process.env.EMAIL_HOST && process.env.EMAIL_PORT && process.env.EMAIL_USER && process.env.EMAIL_PASS) {
-      this.transporter = nodemailer.createTransport({
-        host: process.env.EMAIL_HOST,
-        port: parseInt(process.env.EMAIL_PORT),
-        secure: process.env.EMAIL_SECURE === 'true',
-        auth: {
-          user: process.env.EMAIL_USER,
-          pass: process.env.EMAIL_PASS,
-        },
-      });
-      console.log('Gmail SMTP transporter configured as fallback');
     }
   }
 
@@ -75,22 +59,6 @@ class EmailService {
           console.error('Mailjet failed:', result?.body?.Messages?.[0]?.Errors || status);
         } catch (mailjetError) {
           console.error('Mailjet failed:', mailjetError?.response?.body || mailjetError.message);
-        }
-      }
-
-      // Fallback to Gmail SMTP
-      if (this.transporter) {
-        try {
-          await this.transporter.sendMail({
-            to,
-            from: `"${this.fromName}" <${this.fromEmail}>`,
-            subject,
-            html,
-          });
-          console.log('Email sent successfully via Gmail SMTP');
-          return true;
-        } catch (smtpError) {
-          console.error('Gmail SMTP failed:', smtpError.message);
         }
       }
 
