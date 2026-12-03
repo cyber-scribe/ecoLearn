@@ -24,6 +24,10 @@ const userSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  avatarPublicId: {
+    type: String,
+    default: ''
+  },
   ecoPoints: {
     type: Number,
     default: 0

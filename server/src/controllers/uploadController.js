@@ -1,24 +1,24 @@
 const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
 const User = require('../models/User');
+const { cloudinary } = require('../config/cloudinary');
 
-// Ensure uploads directory exists
-const uploadsDir = path.join(__dirname, '..', '..', 'uploads', 'avatars');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
+const uploadToCloudinary = (buffer, options) =>
+  new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(options, (error, result) => {
+      if (error) return reject(error);
+      resolve(result);
+    });
+    stream.end(buffer);
+  });
 
-// Multer configuration for avatar uploads
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, uploadsDir);
-  },
-  filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    cb(null, 'avatar-' + req.user.id + '-' + uniqueSuffix + path.extname(file.originalname));
+const destroyCloudinaryAsset = async (publicId) => {
+  if (!publicId) return;
+  try {
+    await cloudinary.uploader.destroy(publicId);
+  } catch (err) {
+    console.error('Failed to delete avatar from Cloudinary:', err.message);
   }
-});
+};
 
 const fileFilter = (req, file, cb) => {
   // Allow only image files
@@ -30,7 +30,7 @@ const fileFilter = (req, file, cb) => {
 };
 
 const upload = multer({
-  storage: storage,
+  storage: multer.memoryStorage(),
   fileFilter: fileFilter,
   limits: {
     fileSize: 5 * 1024 * 1024 // 5MB limit
@@ -50,18 +50,22 @@ exports.uploadAvatar = async (req, res) => {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    // Delete old avatar if it exists and is not a default avatar
-    if (user.avatar && !user.avatar.includes('ui-avatars.com')) {
-      const oldAvatarPath = path.join(__dirname, '..', '..', user.avatar.replace(/^\/+/, ''));
-      if (fs.existsSync(oldAvatarPath)) {
-        fs.unlinkSync(oldAvatarPath);
-      }
+    const result = await uploadToCloudinary(req.file.buffer, {
+      folder: 'ecolearn/avatars',
+      resource_type: 'image',
+      transformation: [{ width: 400, height: 400, crop: 'fill', gravity: 'face' }]
+    });
+
+    // Delete the previous Cloudinary avatar if one exists
+    if (user.avatarPublicId) {
+      await destroyCloudinaryAsset(user.avatarPublicId);
     }
 
-    // Update user avatar with file path
-    const avatarUrl = `/uploads/avatars/${req.file.filename}`;
-    user.avatar = avatarUrl;
+    user.avatar = result.secure_url;
+    user.avatarPublicId = result.public_id;
     await user.save();
+
+    const avatarUrl = user.avatar;
 
     res.json({
       success: true,
@@ -101,14 +105,12 @@ exports.removeAvatar = async (req, res) => {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    if (user.avatar && !user.avatar.includes('ui-avatars.com')) {
-      const avatarPath = path.join(__dirname, '..', '..', user.avatar.replace(/^\/+/, ''));
-      if (fs.existsSync(avatarPath)) {
-        fs.unlinkSync(avatarPath);
-      }
+    if (user.avatarPublicId) {
+      await destroyCloudinaryAsset(user.avatarPublicId);
     }
 
     user.avatar = '';
+    user.avatarPublicId = '';
     await user.save();
 
     res.json({
