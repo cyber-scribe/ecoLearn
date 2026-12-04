@@ -229,7 +229,7 @@ const QuizPlay = () => {
                 More Quizzes
               </button>
               <button
-                onClick={() => navigate('/dashboard')}
+                onClick={() => navigate('/')}
                 className="px-6 py-3 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300"
               >
                 Dashboard
