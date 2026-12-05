@@ -184,7 +184,7 @@ const QuizPlay = () => {
             <div className="space-y-4 mb-8">
               <h3 className="text-xl font-semibold text-gray-800 mb-4">Review Your Answers</h3>
               {results.results.map((result, index) => (
-                <div key={index} className={`border rounded-lg p-4 ${result.isCorrect ? 'border-green-300 bg-green-50' : 'border-red-300 bg-red-50'}`}>
+                <div key={index} className={`border rounded-lg p-4 ${result.isCorrect ? 'border-green-300 bg-green-50 dark:border-green-700 dark:bg-green-900/30' : 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-900/30'}`}>
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex-1">
                       <p className="font-medium text-gray-800 mb-2">Q{index + 1}: {result.question}</p>
@@ -203,7 +203,7 @@ const QuizPlay = () => {
                         </div>
                       </div>
                       {!result.isCorrect && result.explanation && (
-                        <div className="mt-2 p-3 bg-blue-50 rounded text-sm text-blue-800">
+                        <div className="mt-2 p-3 bg-blue-50 dark:bg-blue-900/30 rounded text-sm text-blue-800 dark:text-blue-200">
                           <strong>Explanation:</strong> {result.explanation}
                         </div>
                       )}

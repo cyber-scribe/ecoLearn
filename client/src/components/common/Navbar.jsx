@@ -1,16 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Leaf, LogOut, Flame } from 'lucide-react';
+import { Leaf, LogOut, Flame, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 import { getProfileImageSrc } from '../../utils/avatar';
 import StreakCalendar from './StreakCalendar';
+import { useTheme } from '../../context/ThemeContext';
 
 const Navbar = () => {
   const { user, logout, updateUser } = useAuth();
   const navigate = useNavigate();
   const [currentUser, setCurrentUser] = useState(user);
   const [showStreak, setShowStreak] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     setCurrentUser(user);
@@ -72,6 +74,14 @@ const Navbar = () => {
                 }}
               />
             </Link>
+
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className="text-gray-600 hover:text-green-600 transition-colors"
+            >
+              {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            </button>
 
             <button
               onClick={handleLogout}
