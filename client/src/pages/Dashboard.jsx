@@ -43,9 +43,13 @@ const Dashboard = () => {
     return () => clearInterval(interval);
   }, [user, updateUser, fetchUserData, fetchQuizStats]);
 
-  const nextLevelPoints = (user?.level || 1) * 200;
+  const LEVEL_STEP = 200;
   const currentPoints = user?.ecoPoints || 0;
-  const progressPercentage = nextLevelPoints > 0 ? (currentPoints / nextLevelPoints) * 100 : 0;
+  const levelFloor = ((user?.level || 1) - 1) * LEVEL_STEP;
+  const nextLevelPoints = (user?.level || 1) * LEVEL_STEP;
+  const progressPercentage = currentPoints >= nextLevelPoints
+    ? 100
+    : Math.max(0, ((currentPoints - levelFloor) / LEVEL_STEP) * 100);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-50">
