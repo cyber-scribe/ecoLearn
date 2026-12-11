@@ -71,7 +71,7 @@ const updateStreak = async (user) => {
 const getActivityDates = async (userId) => {
   const [quizzes, submissions] = await Promise.all([
     QuizResult.find({ userId }).select('completedAt').lean(),
-    Submission.find({ userId }).select('createdAt').lean()
+    Submission.find({ userId, status: 'approved' }).select('createdAt').lean()
   ]);
 
   const set = new Set();
@@ -85,7 +85,7 @@ const getActivityDates = async (userId) => {
 const getActivityCounts = async (userId) => {
   const [quizzes, submissions] = await Promise.all([
     QuizResult.find({ userId }).select('completedAt').lean(),
-    Submission.find({ userId }).select('createdAt').lean()
+    Submission.find({ userId, status: 'approved' }).select('createdAt').lean()
   ]);
 
   const counts = {};

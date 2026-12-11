@@ -115,6 +115,14 @@ exports.verifySubmission = async (req, res) => {
       // Calculate level
       user.level = Math.floor(user.ecoPoints / 200) + 1;
       await user.save();
+
+      await updateStreak(user);
+
+      const awarded = await BadgeAward.checkAndAwardBadges(user._id);
+      if (awarded.length > 0) {
+        awarded.forEach(({ badgeId, earnedAt }) => user.badges.push({ badgeId, earnedAt }));
+        await user.save();
+      }
     }
 
     await submission.save();
