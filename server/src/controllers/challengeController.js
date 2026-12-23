@@ -107,12 +107,13 @@ exports.verifySubmission = async (req, res) => {
 
     if (status === 'approved') {
       submission.pointsAwarded = submission.challengeId.points;
-      
-      // Award points to user
+    }
+
+    await submission.save();
+
+    if (status === 'approved') {
       const user = await User.findById(submission.userId._id);
       user.ecoPoints += submission.challengeId.points;
-      
-      // Calculate level
       user.level = Math.floor(user.ecoPoints / 200) + 1;
       await user.save();
 
@@ -124,8 +125,6 @@ exports.verifySubmission = async (req, res) => {
         await user.save();
       }
     }
-
-    await submission.save();
 
     res.json({
       success: true,
