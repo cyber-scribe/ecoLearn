@@ -33,7 +33,6 @@ const userRoutes = require('./routes/userRoutes');
 const challengeRoutes = require('./routes/challengeRoutes');
 const quizRoutes = require('./routes/quizRoutes');
 const leaderboardRoutes = require('./routes/leaderboardRoutes');
-const uploadRoutes = require('./routes/upload');
 const submissionRoutes = require('./routes/submissionRoutes');
 
 // Use routes
@@ -42,7 +41,6 @@ app.use('/api/users', userRoutes);
 app.use('/api/challenges', challengeRoutes);
 app.use('/api/quizzes', quizRoutes);
 app.use('/api/leaderboard', leaderboardRoutes);
-app.use('/api/upload', uploadRoutes);
 app.use('/api/submissions', submissionRoutes);
 
 // API 404 handler (JSON only for unmatched API routes)
