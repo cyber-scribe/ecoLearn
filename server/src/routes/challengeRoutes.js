@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const challengeController = require('../controllers/challengeController');
 const { protect } = require('../middleware/authMiddleware');
+const { upload } = require('../config/cloudinary');
 
 // Define challenge routes
 router.route('/')
@@ -11,7 +12,7 @@ router.route('/spotlight')
   .get(protect, challengeController.getSpotlightChallenge);
 
 router.route('/:id/submit')
-  .post(protect, challengeController.submitChallenge);
+  .post(protect, upload.single('file'), challengeController.submitChallenge);
 
 router.route('/submissions/:id/verify')
   .put(protect, challengeController.verifySubmission);
