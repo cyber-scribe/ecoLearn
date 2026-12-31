@@ -95,8 +95,7 @@ Email delivery is separated from the main application logic through an email ser
 * **Express Validator**
 
 ## Other Services
-* Third-party transactional email service
-* SMTP/Nodemailer support
+* Mailjet transactional email service
 * Cloud-based media storage integration
 
 # 🏗️ Architecture
@@ -278,12 +277,11 @@ JWT_EXPIRE=7d
 
 APP_URL=http://localhost:3000
 
-# Email provider configuration
-EMAIL_HOST=your_smtp_host
-EMAIL_PORT=587
-EMAIL_SECURE=false
-EMAIL_USER=your_email_username
-EMAIL_PASS=your_email_password
+# Email provider configuration (Mailjet)
+MJ_APIKEY_PUBLIC=your_mailjet_api_key
+MJ_APIKEY_PRIVATE=your_mailjet_secret_key
+MAIL_FROM=no-reply@yourdomain.com
+MAIL_FROM_NAME=EcoLearn
 
 # Optional media storage
 CLOUDINARY_CLOUD_NAME=your_cloud_name
