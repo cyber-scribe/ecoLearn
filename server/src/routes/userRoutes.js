@@ -20,4 +20,8 @@ router.route('/badges/all')
 router.route('/leaderboard')
   .get(protect, userController.getLeaderboard);
 
+// Public profile by id (must stay after static routes above)
+router.route('/:id')
+  .get(protect, userController.getPublicProfile);
+
 module.exports = router;

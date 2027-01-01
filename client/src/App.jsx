@@ -11,6 +11,7 @@ import QuizSelection from './pages/QuizSelection';
 import QuizPlay from './pages/QuizPlay';
 import Leaderboard from './pages/Leaderboard';
 import Profile from './pages/Profile';
+import PublicProfile from './pages/PublicProfile';
 import Badges from './pages/Badges';
 import NotFound from './pages/NotFound';
 
@@ -50,6 +51,7 @@ function App() {
             <Route path="/quiz" element={<Quiz />} />
             <Route path="/leaderboard" element={<Leaderboard />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/users/:id" element={<PublicProfile />} />
             <Route path="/badges" element={<Badges />} />
           </Route>
           

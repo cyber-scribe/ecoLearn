@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const Badge = require('../models/Badge');
 const BadgeAward = require('../utils/badgeAward');
@@ -150,24 +151,79 @@ const getStreak = asyncHandler(async (req, res) => {
 // @access  Private
 const getLeaderboard = asyncHandler(async (req, res) => {
   const users = await User.find({})
-    .select('name email avatar ecoPoints level createdAt')
+    .select('name avatar ecoPoints level createdAt')
     .sort({ ecoPoints: -1 })
     .limit(20);
   
-  const leaderboard = users.map((user, index) => ({
-    rank: index + 1,
+  const allBadges = await Badge.find({ metric: { $ne: null } });
+
+  const leaderboard = await Promise.all(
+    users.map(async (user, index) => {
+      const metrics = await BadgeAward.getUserMetrics(user._id);
+      const badgeCount = allBadges.filter((badge) =>
+        BadgeAward.checkBadgeCriteria(badge, metrics || {})
+      ).length;
+
+      return {
+        rank: index + 1,
+        _id: user._id,
+        name: user.name,
+        avatar: user.avatar,
+        ecoPoints: user.ecoPoints || 0,
+        level: user.level || 1,
+        badges: badgeCount,
+        joinDate: user.createdAt,
+      };
+    })
+  );
+
+  res.json(leaderboard);
+});
+
+// @desc    Get a public user profile by id
+// @route   GET /api/users/:id
+// @access  Private
+const getPublicProfile = asyncHandler(async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(404).json({ message: 'User not found' });
+  }
+
+  const [user, allBadges, metrics] = await Promise.all([
+    User.findById(req.params.id).select(
+      'name avatar ecoPoints level streak longestStreak school grade location team bio createdAt'
+    ),
+    Badge.find({ metric: { $ne: null } }).sort({ milestone: 1 }),
+    BadgeAward.getUserMetrics(req.params.id),
+  ]);
+
+  if (!user) {
+    return res.status(404).json({ message: 'User not found' });
+  }
+
+  const unlocked = allBadges.filter((badge) => BadgeAward.checkBadgeCriteria(badge, metrics || {}));
+  const badges = await Promise.all(
+    unlocked.map(async (badge) => ({
+      ...badge.toObject(),
+      earnedAt: await BadgeAward.getAchievementDate(badge, req.params.id),
+    }))
+  );
+
+  res.json({
     _id: user._id,
     name: user.name,
-    email: user.email,
     avatar: user.avatar,
     ecoPoints: user.ecoPoints || 0,
     level: user.level || 1,
-    badges: 1, // Will be calculated based on actual badges later
-    achievements: Math.floor(user.ecoPoints / 100) || 1,
-    joinDate: user.createdAt
-  }));
-
-  res.json(leaderboard);
+    streak: user.streak || 0,
+    longestStreak: user.longestStreak || 0,
+    school: user.school || '',
+    grade: user.grade || '',
+    location: user.location || '',
+    team: user.team || '',
+    bio: user.bio || '',
+    createdAt: user.createdAt,
+    badges,
+  });
 });
 
 module.exports = {
@@ -177,4 +233,5 @@ module.exports = {
   getUserBadges,
   getAllBadges,
   getLeaderboard,
+  getPublicProfile,
 };
